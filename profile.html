@@ -45,6 +45,14 @@
 </div>
 <div class="container py-3">
     <div class="bg-secondary-subtle rounded-3 p-3 mb-5" style="min-height: 10rem;">
+      <div><b>Distance from home location:</b> <p id="meter-dist">X</p></div>
+      <div class="mt-2">
+        <strong class="btn btn-primary" id="check-distance">Click to check distance from home!</strong>
+      </div>
+    </div>
+</div>
+<div class="container py-3">
+    <div class="bg-secondary-subtle rounded-3 p-3 mb-5" style="min-height: 10rem;">
       <div><b>Streaks</b></div>
       <div class="mt-2">
         <div id="streak-range">0 / 100</div>
@@ -78,6 +86,7 @@
         <script type="module" src="src/main.js"></script>
         <script type="module" src="src/geo.js"></script>
         <script type="module" src="/src/profile.js"></script>
+        <script type="module" src="src/streak-timer.js"></script>
 
 </body>
 

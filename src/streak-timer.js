@@ -1,16 +1,33 @@
 import { db } from '/src/firebaseConfig.js';
-import { doc, setDoc, collection, getDoc, getDocs } from 'firebase/firestore';
-import { returnPosition,} from '/src/geo.js';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { returnPosition } from '/src/geo.js';
 import { onAuthReady } from '/src/authentication.js';
 
 const startStreak = document.getElementById('startStreak');
-startStreak.addEventListener('click', startTime);
+if (startStreak != null) {
+  startStreak.addEventListener('click', startTime);
+}
 const addStreak = document.getElementById("addStreak");
+if (addStreak != null){
 addStreak.addEventListener('click', incrementStreak);
-const trackingOn = localStorage.getItem('locationTracking') === 'on';
-const location = {"longitude":null, "latitude":null};
+}
+const meterDist = document.getElementById("meter-dist");
 
-currentUser = null;
+const trackingOn = localStorage.getItem('locationTracking') === 'on';
+// const loc = {"longitude":null, "latitude":null};
+
+// testing only below
+const distanceFinder = document.getElementById('check-distance');
+if (distanceFinder != null) {
+  distanceFinder.addEventListener('click', () => {
+    checkDistance().catch((error) => {
+      console.error("Could not check distance from home:", error);
+      alert("Could not check your distance from home. Please make sure your home location is saved and location access is enabled.");
+    });
+  });
+}
+
+let currentUser = null;
 
 /*I couldn't use getLocation from geo.js without changing it, so i changed it. the version
 that returns the value instead of changing the file is returnPosition. */
@@ -59,16 +76,28 @@ async function incrementStreak () {
   }
 }
 
-async function checkDistance () { // this needs to be changed, this was just a placeholder that was eventually shifted to geo.js
-  await returnPosition();
-  let curLat = location.latitude;
-  let curLon = location.longitude;
-  let homeLat = await getDoc(collection(db, "users", currentUser.uid, "latitude"));
-  let homeLon = await getDoc(collection(db, "users", currentUser.uid, "longitude"));
+async function checkDistance () { 
+  // returns true if the caller is more than 200 meters away from their home location or false otherwise
+  console.log("starting location fetches...");
+  const currentPosition = await returnPosition();
+  let curLat = currentPosition.latitude;
+  let curLon = currentPosition.longitude;
+  console.log(`current location found: ${curLat} latitude and ${curLon} longitude.`);
+  const homeLocation = await getDoc(doc(db, "users", currentUser.uid));
+  const { latitude: homeLat, longitude: homeLon } = homeLocation.data() || {};
+  if (!homeLocation.exists() || !Number.isFinite(homeLat) || !Number.isFinite(homeLon)) {
+    throw new Error("A valid home location has not been saved.");
+  }
+  console.log(`all locations found. firestore lat: ${homeLat} firestore lon: ${homeLon}`);
   let mDist = getDistanceFromLatLonInKm(curLat,curLon,homeLat,homeLon) * 1000;
+  if (meterDist != null) {
+    meterDist.innerHTML = Math.trunc(mDist) + " Meters";
+  }
   if (mDist >= 200) {
+    console.log(`distance from home: ${mDist}`);
     return true;
   } else {
+    console.log(`not far enough from home: ${mDist} meters from home, below 200.`);
     return false;
   }
 }
@@ -92,5 +121,5 @@ function getDistanceFromLatLonInKm(lat1,lon1,lat2,lon2) {
 }
 
 function deg2rad(deg) {
-  return deg * (Math.PI/180)
+  return deg * (Math.PI/180);
 }
