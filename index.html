@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>My BCIT Project</title>
+    <title>Rehabo: Main Menu</title>
     <meta name="comp1800 template" content="My 1800 App">
 
     <!-- Required meta tags -->
@@ -10,24 +10,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Other libraries go here -->
-
+    <script type="module" src="src/components/navbar.js"></script>
 </head>
 
 <body>
+  <!-- site navbar. The custom element is currently working but isn't always. -->
 
-    <!------------------------------>
-    <!-- Your HTML Layout go here -->
-    <!------------------------------>
-    <!-- Stuff for body goes here -->
+   <site-navbar></site-navbar>
 
+  <div class="px-4 py-5 my-5 text-center">
+
+
+    <h1 class="display-5 fw-bold">Welcome to Rehabo!</h1>
+
+    <div class="col-lg-6 mx-auto">
+      <p class="lead mb-4">Make an account today!</p>
+
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        <a href="login.html" class="btn btn-primary btn-lg px-4 gap-3">Login</a>
+        <a href="login.html?mode=signup" class="btn btn-outline-secondary btn-lg px-4">Sign Up</a>
+      </div>
+    </div>
+  </div>
 
     <!---------------------------------------------->
     <!-- Your own JavaScript functions go here    -->
     <!---------------------------------------------->
 
-    <!-- Link to scripts of your own -->
-    <!-- <script type="module" src="./src/main.js"></script> -->
+      <!---------------------------------------------->
+      <!-- Your own JavaScript functions go here    -->
+      <!---------------------------------------------->
 
+      <!-- Global scripts: Bootstrap + styles -->
+      <script type="module" src="/src/app.js"></script>
+
+      <!-- If someone is already logged in, skip this welcome page -->
+      <script type="module">
+        import { onAuthReady } from '/src/authentication.js';
+        onAuthReady((user) => {
+          if (user) location.href = 'main.html';
+        });
+      </script>
 </body>
 
 </html>
