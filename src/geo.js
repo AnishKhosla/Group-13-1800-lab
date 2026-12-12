@@ -10,7 +10,7 @@ const geolocSetHome = document.getElementById("setGeoHome")
 // Only ask the browser for the location when the user has turned tracking on.
 const trackingOn = localStorage.getItem("locationTracking") === "on";
 let currentUser = null;
-const location = {"longitude":null, "latitude":null}
+export const loc = {"longitude":null, "latitude":null}
 
 onAuthReady(function (user) {
   if (!user) {
@@ -79,36 +79,47 @@ async function setHome() {
 
 /*These functions are seperate because they're entirely for the purpose of returning the values instead of displaying them*/ 
 
-export async function setLocation() {
-  location.longitude = position.coords.longitude,
-  location.latitude = position.coords.latitude;
-  setDoc(doc(db, 'users', currentUser.uid), 
-  {"longitude": location["longitude"],
-  "latitude": location["latitude"]}, {merge: true});
+export async function setLocation(position) {
+  loc.longitude = position.coords.longitude,
+  loc.latitude = position.coords.latitude;
+  await setDoc(doc(db, 'users', currentUser.uid), 
+  {"longitude": loc["longitude"],
+  "latitude": loc["latitude"]}, {merge: true});
   console.log("Location recorded");
 }
 
 export async function returnPosition() {
-  /* sets the global object 'location's values to the longitude and latitude of the current location */
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(function () {
-    location.longitude = position.coords.longitude;
-    location.latitude = position.coords.latitude;
-    },returnError);
-  } else {
-    alert("Geolocation is not supported by this browser");
+  if (!navigator.geolocation) {
+    throw new Error("Geolocation is not supported by this browser.");
   }
+
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        loc.longitude = position.coords.longitude;
+        loc.latitude = position.coords.latitude;
+        resolve(loc);
+      },
+      (error) => reject(new Error(getGeolocationErrorMessage(error)))
+    );
+  });
 }
 
 function returnError(error) {
+  alert(getGeolocationErrorMessage(error));
+}
+
+function getGeolocationErrorMessage(error) {
   switch(error.code) {
     case error.PERMISSION_DENIED:
-      result = "User denied the request for Geolocation.";
+      return "User denied the request for Geolocation.";
     case error.POSITION_UNAVAILABLE:
-      result = "Location information is unavailable.";
+      return "Location information is unavailable.";
     case error.TIMEOUT:
-      result = "The request to get user location timed out.";
+      return "The request to get user location timed out.";
     case error.UNKNOWN_ERROR:
-      result = "An unknown error occurred.";
+      return "An unknown error occurred.";
+    default:
+      return "Could not determine your location.";
   }
 }
