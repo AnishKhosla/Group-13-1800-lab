@@ -1,10 +1,10 @@
+
 // main.js: ONLY loaded by main.html (the logged-in page).
 // Bootstrap + global styles come from app.js, which every page loads.
 import { onAuthReady } from "/src/authentication.js";
 import { saveUserProfile } from "/src/users.js";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap';
-
 
 import '../styles/style.css';
 
